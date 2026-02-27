@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/flutter_svg.dart';
+import 'package:petAblumMobile/core/theme/app_colors.dart';
 import 'package:petAblumMobile/features/presentation/pages/album_crud/edit/color_select_scale.dart';
 import 'package:petAblumMobile/features/presentation/pages/album_crud/edit/photo_gallery_sheet.dart';
 import 'package:petAblumMobile/features/presentation/pages/album_crud/edit/sticker_search_bottom_sheet.dart';
@@ -7,11 +8,15 @@ import 'package:petAblumMobile/features/presentation/pages/album_crud/edit/stick
 class EditorIconBar extends StatefulWidget {
   final VoidCallback? onDrawPressed;
   final VoidCallback? onBackgroundPressed;
+  final VoidCallback? onSheetOpened;   // 모달 시트 열릴 때
+  final VoidCallback? onSheetClosed;   // 모달 시트 닫힐 때
 
   const EditorIconBar({
     super.key,
     this.onDrawPressed,
     this.onBackgroundPressed,
+    this.onSheetOpened,
+    this.onSheetClosed,
   });
 
   @override
@@ -21,19 +26,21 @@ class EditorIconBar extends StatefulWidget {
 class _EditorIconBarState extends State<EditorIconBar> {
   bool _isTextMode = false;
   Color? selectedColor;
+
   @override
   Widget build(BuildContext context) {
     return Container(
       height: 48,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
+        border: Border.all(color: AppColors.gray01, width: 1.5),
+        boxShadow: const [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
-            blurRadius: 8,
-            offset: const Offset(0, 2),
+            color: Color(0x0A000000), // rgba(0,0,0,0.04)
+            blurRadius: 12,
+            offset: Offset(0, 4),
           ),
         ],
       ),
@@ -45,15 +52,30 @@ class _EditorIconBarState extends State<EditorIconBar> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildIconButton(context, 'assets/system/icons/album_edit_1background.svg', () => widget.onBackgroundPressed?.call()),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/album_edit_2image_add.svg', () => _onImageAddPressed(context)),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/albun_edit_3text_push.svg', _onTextPushPressed),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/album_edit_4draw.svg', () => widget.onDrawPressed?.call()),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/albun_edit_5sticker.svg', () => _onStickerPressed(context)),
+        _buildIconButton(
+          'assets/system/icons/icon_ background.svg',
+              () => widget.onBackgroundPressed?.call(),
+        ),
+        const SizedBox(width: 20),
+        _buildIconButton(
+          'assets/system/icons/icon_add_photo.svg',
+              () => _onImageAddPressed(context),
+        ),
+        const SizedBox(width: 20),
+        _buildIconButton(
+          'assets/system/icons/icon_text.svg',
+          _onTextPushPressed,
+        ),
+        const SizedBox(width: 20),
+        _buildIconButton(
+          'assets/system/icons/icon_brush.svg',
+              () => widget.onDrawPressed?.call(),
+        ),
+        const SizedBox(width: 20),
+        _buildIconButton(
+          'assets/system/icons/icon_sticker.svg',
+              () => _onStickerPressed(context),
+        ),
       ],
     );
   }
@@ -62,48 +84,59 @@ class _EditorIconBarState extends State<EditorIconBar> {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        _buildIconButton(context, 'assets/system/icons/text_edit_select_font.svg', _onFontPressed),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/text_edit_impact.svg', _onColorPressed),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/text_edit_middle.svg', _onAlignPressed),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/text_edit_italic.svg', _onItalicPressed),
-        const SizedBox(width: 4),
-        _buildIconButton(context, 'assets/system/icons/text_edit_underline.svg', _onUnderlinePressed),
-        const SizedBox(width: 4),
-        _buildColorButton(
-          context,
-          selectedColor ?? const Color(0xFFBDBDBD),
+        // 텍스트 모드 닫기 → 메인 바로 돌아가기
+        GestureDetector(
+          onTap: () {
+            setState(() {
+              _isTextMode = false;
+            });
+          },
+          child: SvgPicture.asset(
+            'assets/system/icons/icon_close_big.svg',
+            width: 24,
+            height: 24,
+            colorFilter: ColorFilter.mode(
+              AppColors.f05,
+              BlendMode.srcIn,
+            ),
+          ),
         ),
+        const SizedBox(width: 20),
+        _buildIconButton('assets/system/icons/text_edit_select_font.svg', _onFontPressed),
+        const SizedBox(width: 20),
+        _buildIconButton('assets/system/icons/text_edit_impact.svg', _onColorPressed),
+        const SizedBox(width: 20),
+        _buildIconButton('assets/system/icons/text_edit_middle.svg', _onAlignPressed),
+        const SizedBox(width: 20),
+        _buildIconButton('assets/system/icons/text_edit_italic.svg', _onItalicPressed),
+        const SizedBox(width: 20),
+        _buildIconButton('assets/system/icons/text_edit_underline.svg', _onUnderlinePressed),
+        const SizedBox(width: 20),
+        _buildColorButton(selectedColor ?? const Color(0xFFBDBDBD)),
       ],
     );
   }
 
-  Widget _buildIconButton(
-      BuildContext context,
-      String iconPath,
-      VoidCallback? onPressed,
-      ) {
-    return IconButton(
-      padding: EdgeInsets.zero,
-      constraints: const BoxConstraints(
-        minWidth: 24,
-        minHeight: 24,
-      ),
-      visualDensity: VisualDensity.compact,
-      icon: SvgPicture.asset(
+  Widget _buildIconButton(String iconPath, VoidCallback? onPressed) {
+    return GestureDetector(
+      onTap: onPressed,
+      child: SvgPicture.asset(
         iconPath,
         width: 24,
         height: 24,
+        colorFilter: ColorFilter.mode(
+          AppColors.f05,
+          BlendMode.srcIn,
+        ),
       ),
-      onPressed: onPressed,
     );
   }
 
   // 메인 바 액션들
   Future<void> _onImageAddPressed(BuildContext context) async {
+    widget.onSheetOpened?.call();
     final selectedPhotos = await PhotoGalleryBottomSheet.show(context);
+    widget.onSheetClosed?.call();
     if (selectedPhotos != null && selectedPhotos.isNotEmpty) {
       print('Selected photos: $selectedPhotos');
     }
@@ -111,33 +144,24 @@ class _EditorIconBarState extends State<EditorIconBar> {
 
   void _onTextPushPressed() {
     setState(() {
-      _isTextMode = true; // 텍스트 모드로 전환
+      _isTextMode = true;
     });
   }
 
   Future<void> _onStickerPressed(BuildContext context) async {
+    widget.onSheetOpened?.call();
     final selectedSticker = await StickerBottomSheet.show(context);
+    widget.onSheetClosed?.call();
     if (selectedSticker != null) {
       print('선택된 스티커: ${selectedSticker.emoji} - ${selectedSticker.name}');
     }
   }
 
   // 텍스트 모드 액션들
-  void _onFontPressed() {
-    print('폰트 변경');
-  }
-
-  void _onAlignPressed() {
-    print('정렬 변경');
-  }
-
-  void _onItalicPressed() {
-    print('이탤릭 토글');
-  }
-
-  void _onUnderlinePressed() {
-    print('밑줄 토글');
-  }
+  void _onFontPressed() => print('폰트 변경');
+  void _onAlignPressed() => print('정렬 변경');
+  void _onItalicPressed() => print('이탤릭 토글');
+  void _onUnderlinePressed() => print('밑줄 토글');
 
   void _onColorPressed() async {
     final selectedColorResult = await showModalBottomSheet<Color>(
@@ -146,40 +170,41 @@ class _EditorIconBarState extends State<EditorIconBar> {
       backgroundColor: Colors.transparent,
       barrierColor: Colors.transparent,
       isDismissible: true,
-      enableDrag: true, // 드래그 가능
+      enableDrag: true,
       builder: (context) => DraggableScrollableSheet(
-        initialChildSize: 0.3, // 초기 높이 (화면의 30%)
-        minChildSize: 0.2, // 최소 높이
-        maxChildSize: 0.3, // 최대 높이
+        initialChildSize: 0.3,
+        minChildSize: 0.2,
+        maxChildSize: 0.3,
         builder: (context, scrollController) => Container(
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
-            borderRadius: const BorderRadius.vertical(
-              top: Radius.circular(16),
+            color: Colors.white,
+            borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+            border: Border(
+              top: BorderSide(color: AppColors.gray01, width: 1.5),
+              left: BorderSide(color: AppColors.gray01, width: 1.5),
+              right: BorderSide(color: AppColors.gray01, width: 1.5),
             ),
-            border: Border.all(
-              color: const Color(0xFFF5F5F5),
-              width: 1.5,
-            ),
-            boxShadow: [
+            boxShadow: const [
               BoxShadow(
-                color: Colors.black.withOpacity(0.04),
+                color: Color(0x0A000000),
                 blurRadius: 12,
-                offset: const Offset(0, -4),
+                offset: Offset(0, -4),
               ),
             ],
           ),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 드래그 인디케이터
-              Container(
-                margin: const EdgeInsets.only(top: 12),
-                width: 40,
-                height: 4,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFBDBDBD),
-                  borderRadius: BorderRadius.circular(2),
+              // 핸들바
+              Center(
+                child: Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  width: 54,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: AppColors.gray03,
+                    borderRadius: BorderRadius.circular(30),
+                  ),
                 ),
               ),
               const SizedBox(height: 20),
@@ -205,15 +230,10 @@ class _EditorIconBarState extends State<EditorIconBar> {
     }
   }
 
-  Widget _buildColorButton(
-      BuildContext context,
-      Color color,
-      ) {
+  Widget _buildColorButton(Color color) {
     final isSelected = selectedColor == color;
     return GestureDetector(
-      onTap: () {
-        _onColorPressed();
-      },
+      onTap: _onColorPressed,
       child: Stack(
         alignment: Alignment.center,
         children: [
@@ -224,12 +244,11 @@ class _EditorIconBarState extends State<EditorIconBar> {
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 border: Border.all(
-                  color: const Color(0xFFFBBC05),
+                  color: AppColors.main,
                   width: 2,
                 ),
               ),
             ),
-
           Container(
             width: 32,
             height: 32,
@@ -238,7 +257,7 @@ class _EditorIconBarState extends State<EditorIconBar> {
               shape: BoxShape.circle,
               border: Border.all(
                 color: Colors.black.withOpacity(0.1),
-                width: 2,
+                width: 1,
               ),
             ),
           ),
@@ -246,5 +265,4 @@ class _EditorIconBarState extends State<EditorIconBar> {
       ),
     );
   }
-
 }

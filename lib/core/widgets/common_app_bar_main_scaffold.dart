@@ -8,6 +8,7 @@ class CommonMainAppBar extends StatelessWidget implements PreferredSizeWidget {
   final List<Widget>? actions;
   final Widget? leadingContent;
   final EdgeInsetsGeometry? leadingPadding;
+  final bool centerTitle; // 추가
 
   const CommonMainAppBar({
     super.key,
@@ -15,19 +16,18 @@ class CommonMainAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.actions,
     this.leadingContent,
     this.leadingPadding,
+    this.centerTitle = false, // 기본값 false (기존 동작 유지)
   });
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
-
-
       backgroundColor: AppColors.gray00,
       elevation: 0,
       surfaceTintColor: Colors.transparent,
-      centerTitle: false,
-      titleSpacing: 20, //좌측 패딩 20
-      actionsPadding: const EdgeInsets.only(right: 20), //우측 패딩 20
+      centerTitle: centerTitle,
+      titleSpacing: 20,
+      actionsPadding: const EdgeInsets.only(right: 20),
       leadingWidth: 120,
       leading: leadingContent == null
           ? null
@@ -38,11 +38,10 @@ class CommonMainAppBar extends StatelessWidget implements PreferredSizeWidget {
       title: Text(
         title,
         style: AppTextStyle.subtitle20M120.copyWith(
-          color: AppColors.f05
+          color: AppColors.f05,
         ),
       ),
       actions: actions,
-
     );
   }
 
